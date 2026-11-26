@@ -14,7 +14,7 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 	public function new()
 	{
 		title = Language.getPhrase('visuals_menu', 'Visuals Settings');
-		rpcTitle = 'Changing Visual Stuff'; //for Discord Rich Presence
+		rpcTitle = 'Visuals Settings Menu'; //for Discord Rich Presence
 
 		// for note skins and splash skins
 		notes = new FlxTypedGroup<StrumNote>();
@@ -128,13 +128,6 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 			BOOL);
 		addOption(option);
 		option.onChange = onChangeFPSCounter;
-
-		var option:Option = new Option('FPS Text:',
-		    "How the FPS counter should be displayed.",
-		    'fpsTextStyle',
-		    STRING,
-		    ['FPS', 'Frames Per Second']);
-		addOption(option);
 		#end
 		
 		var option:Option = new Option('Pause Music:',

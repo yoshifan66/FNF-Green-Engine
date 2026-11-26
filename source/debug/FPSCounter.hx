@@ -61,22 +61,12 @@ class FPSCounter extends TextField
 	}
 
 	public dynamic function updateText():Void { // so people can override it in hscript
-	var label:String = "FPS";
-	var engineTag:String = "Base Game";
+		text = 'FPS: ${currentFPS}'
+		+ '\nMemory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}';
 
-	if(ClientPrefs.data.fpsTextStyle == "Frames Per Second")
-	{
-	    label = "Frames Per Second";
-	    engineTag = "Green Engine";
-	}
-	
-	text = label + ": " + currentFPS
-	    + "\n"
-	    + "\nMemory: " + flixel.util.FlxStringUtil.formatBytes(memoryMegas);
-	
-		textColor = 0xFFFFFF;
+		textColor = 0xFFFFFFFF;
 		if (currentFPS < FlxG.drawFramerate * 0.5)
-		textColor = 0x00FF00;
+			textColor = 0x00FF00;
 	}
 
 	inline function get_memoryMegas():Float

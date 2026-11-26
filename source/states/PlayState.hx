@@ -1870,70 +1870,47 @@ class PlayState extends MusicBeatState
 		callOnScripts('onUpdatePost', [elapsed]);
 	}
 
-public dynamic function updateIconsScale(elapsed:Float)
+	// Health icon updaters
+	public dynamic function updateIconsScale(elapsed:Float)
 {
-	var damp:Float = Math.exp(-elapsed * 9 * playbackRate);
-
-	// ICON 1
-	var mult1:Float = FlxMath.lerp(1, iconP1.scale.x, damp);
+	var mult1:Float = FlxMath.lerp(1, iconP1.scale.x, Math.exp(-elapsed * 9 * playbackRate));
 	iconP1.scale.set(mult1, mult1);
-
-	iconP1.angle = FlxMath.lerp(0, iconP1.angle, damp);
-
 	iconP1.updateHitbox();
 
-	// ICON 2
-	var mult2:Float = FlxMath.lerp(1, iconP2.scale.x, damp);
+	var mult2:Float = FlxMath.lerp(1, iconP2.scale.x, Math.exp(-elapsed * 9 * playbackRate));
 	iconP2.scale.set(mult2, mult2);
-
-	iconP2.angle = FlxMath.lerp(0, iconP2.angle, damp);
-
 	iconP2.updateHitbox();
+
+	iconP1.angle = FlxMath.lerp(iconP1.angle, 0, Math.exp(-elapsed * 9 * playbackRate));
+	iconP2.angle = FlxMath.lerp(iconP2.angle, 0, Math.exp(-elapsed * 9 * playbackRate));
 }
 
-public dynamic function updateIconsPosition()
-{
-	var iconOffset:Int = 26;
-
-	iconP1.x = healthBar.barCenter + (150 * iconP1.scale.x - 150) / 2 - iconOffset;
-	iconP2.x = healthBar.barCenter - (150 * iconP2.scale.x) / 2 - iconOffset * 2;
-}
-
-var iconsAnimations:Bool = true;
-
-function set_health(value:Float):Float
-{
-	value = FlxMath.roundDecimal(value, 5);
-
-	if (!iconsAnimations || healthBar == null || !healthBar.enabled || healthBar.valueFunction == null)
+	public dynamic function updateIconsPosition()
 	{
-		health = value;
-		return health;
+		var iconOffset:Int = 26;
+		iconP1.x = healthBar.barCenter + (150 * iconP1.scale.x - 150) / 2 - iconOffset;
+		iconP2.x = healthBar.barCenter - (150 * iconP2.scale.x) / 2 - iconOffset * 2;
 	}
 
-	health = value;
+	var iconsAnimations:Bool = true;
+	function set_health(value:Float):Float // You can alter how icon animations work here
+	{
+		value = FlxMath.roundDecimal(value, 5); //Fix Float imprecision
+		if(!iconsAnimations || healthBar == null || !healthBar.enabled || healthBar.valueFunction == null)
+		{
+			health = value;
+			return health;
+		}
 
-	var newPercent:Null<Float> =
-		FlxMath.remapToRange(
-			FlxMath.bound(
-				healthBar.valueFunction(),
-				healthBar.bounds.min,
-				healthBar.bounds.max
-			),
-			healthBar.bounds.min,
-			healthBar.bounds.max,
-			0,
-			100
-		);
+		// update health bar
+		health = value;
+		var newPercent:Null<Float> = FlxMath.remapToRange(FlxMath.bound(healthBar.valueFunction(), healthBar.bounds.min, healthBar.bounds.max), healthBar.bounds.min, healthBar.bounds.max, 0, 100);
+		healthBar.percent = (newPercent != null ? newPercent : 0);
 
-	healthBar.percent = (newPercent != null ? newPercent : 0);
-
-	iconP1.animation.curAnim.curFrame = (healthBar.percent < 20) ? 1 : 0;
-	iconP2.animation.curAnim.curFrame = (healthBar.percent > 80) ? 1 : 0;
-
-
-	return health;
-}
+		iconP1.animation.curAnim.curFrame = (healthBar.percent < 20) ? 1 : 0; //If health is under 20%, change player icon to frame 1 (losing icon), otherwise, frame 0 (normal)
+		iconP2.animation.curAnim.curFrame = (healthBar.percent > 80) ? 1 : 0; //If health is over 80%, change opponent icon to frame 1 (losing icon), otherwise, frame 0 (normal)
+		return health;
+	}
 
 	function openPauseMenu()
 	{

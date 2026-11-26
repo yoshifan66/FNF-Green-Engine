@@ -18,7 +18,7 @@ class OutdatedSubState extends MusicBeatSubstate
 	{
 		super.create();
 
-		bg = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.RED);
+		bg = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
 		bg.scrollFactor.set();
 		bg.alpha = 0.0;
 		add(bg);
@@ -48,7 +48,7 @@ class OutdatedSubState extends MusicBeatSubstate
 		if(!leftState) {
 			if (controls.ACCEPT) {
 				leftState = true;
-				CoolUtil.browserLoad("https://https://gamebanana.com/tools/21265");
+				CoolUtil.browserLoad("https://github.com/ShadowMario/FNF-PsychEngine/releases");
 			}
 			else if(controls.BACK) {
 				leftState = true;

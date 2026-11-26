@@ -1180,27 +1180,24 @@ class PlayState extends MusicBeatState
 		scoreTxt.text = tempScore;
 	}
 
-	public dynamic function fullComboFunction() {
-		var sicks:Int = ratingsData.length > 0 && ratingsData[0] != null ? ratingsData[0].hits : 0;
-		var goods:Int = ratingsData.length > 1 && ratingsData[1] != null ? ratingsData[1].hits : 0;
-		var bads:Int = ratingsData.length > 2 && ratingsData[2] != null ? ratingsData[2].hits : 0;
-		var shits:Int = ratingsData.length > 3 && ratingsData[3] != null ? ratingsData[3].hits : 0;
+	public dynamic function fullComboFunction()
+	{
+		var sicks:Int = ratingsData[0].hits;
+		var goods:Int = ratingsData[1].hits;
+		var bads:Int = ratingsData[2].hits;
+		var shits:Int = ratingsData[3].hits;
 
 		ratingFC = "";
-
-		if(songMisses == 0) {
-			if (bads > 0 || shits > 0)
-				ratingFC = 'FC';
-			else if (goods > 0)
-				ratingFC = 'GFC';
-			else if (sicks > 0)
-				ratingFC = 'SFC';
-			} else {
-				if (songMisses < 10)
-					ratingFC = 'SDCB';
-				else
-					ratingFC = 'Clear';
-			}
+		if(songMisses == 0)
+		{
+			if (bads > 0 || shits > 0) ratingFC = 'FC';
+			else if (goods > 0) ratingFC = 'GFC';
+			else if (sicks > 0) ratingFC = 'SFC';
+		}
+		else {
+			if (songMisses < 10) ratingFC = 'SDCB';
+			else ratingFC = 'Clear';
+		}
 	}
 
 	public function doScoreBop():Void {

@@ -53,28 +53,12 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		final refreshRate:Int = FlxG.stage.application.window.displayMode.refreshRate;
-		option.minValue = 30;
-		option.maxValue = 480;
-		option.defaultValue = 60; //Std.int(FlxMath.bound(refreshRate, option.minValue, option.maxValue))
-		//maybe i'll need that code again later idk
+		option.minValue = 60;
+		option.maxValue = 240;
+		option.defaultValue = Std.int(FlxMath.bound(refreshRate, option.minValue, option.maxValue));
 		option.displayFormat = '%v FPS';
 		option.onChange = onChangeFramerate;
 		#end
-
-		var option:Option = new Option('Use Fake Framerate', //Name
-			"If checked, the FPS Counter will show the Fake FPS instead of The Real one.",
-			'useFakeFramerate',
-			BOOL);
-		addOption(option);
-
-		var option:Option = new Option('Fake Framerate',
-			"Pretty self explanatory, isn't it? But it's fake",
-			'fakeFramerate',
-			INT);
-		option.displayFormat = '%v FakePS';
-		option.minValue = 30;
-		option.maxValue = 480;
-		addOption(option);
 
 		super();
 		insert(1, boyfriend);

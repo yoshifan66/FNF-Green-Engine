@@ -3,8 +3,7 @@
 	<!-- _________________________ Application Settings _________________________ -->
 
 	<app title="Friday Night Funkin': Green Engine" file="GreenEngine" packageName="net.yoshifan66.greenengine" package="net.yoshifan66.greenengine" main="Main" version="0.2.8" company="yoshifan studio" />
-	<!--if you see 'version' do not edit it, that's where you modifie the fnf version, not psych/green version. -WM/LXP -->
-	<!--i just found the part in the source where it get's set -yoshifan66 -->
+	<!--if you see 'version' do not edit it, that's where you modifie the fnf version, not psych/green version. from WM/LXP-->
 
 	<!--Switch Export with Unique ApplicationID and Icon-->
 	<set name="APP_ID" value="0x0100f6c013bbc000" />

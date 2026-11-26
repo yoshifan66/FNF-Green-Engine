@@ -4,7 +4,6 @@ import flixel.FlxG;
 import openfl.text.TextField;
 import openfl.text.TextFormat;
 import flixel.util.FlxStringUtil;
-import backend.ClientPrefs;
 
 /**
 	The FPS class provides an easy-to-use monitor to display
@@ -52,11 +51,9 @@ class FPSCounter extends TextField
 			return;
 		}
 
-		if (!ClientPrefs.data.useFakeFramerate) {
-			currentFPS = times.length < FlxG.updateFramerate ? times.length : FlxG.updateFramerate;
-		} else {
-			currentFPS = ClientPrefs.data.fakeFramerate;
-		}
+		currentFPS = times.length < FlxG.updateFramerate
+			? times.length
+			: FlxG.updateFramerate;
 
 		updateText();
 		deltaTimeout = 0.0;

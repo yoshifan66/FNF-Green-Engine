@@ -15,7 +15,6 @@ import openfl.Lib;
 import openfl.display.Sprite;
 import openfl.events.Event;
 import openfl.display.StageScaleMode;
-import openfl.filters.ColorMatrixFilter;
 import lime.app.Application;
 import states.TitleState;
 import backend.ClientPrefs;
@@ -68,80 +67,6 @@ class Main extends Sprite
 	};
 
 	public static var fpsVar:FPSCounter;
-	static var lastColorFilter:String = '';
-	static var lastCameraCount:Int = -1;
-
-	public static function applyColorFilter():Void
-	{
-		var matrix:Array<Float> = null;
-
-		switch (ClientPrefs.data.colorFilter)
-		{
-			case 'No Red':
-				matrix = [
-					0, 0, 0, 0, 0,
-					0, 1, 0, 0, 0,
-					0, 0, 1, 0, 0,
-					0, 0, 0, 1, 0
-				];
-
-			case 'No Green':
-				matrix = [
-					1, 0, 0, 0, 0,
-					0, 0, 0, 0, 0,
-					0, 0, 1, 0, 0,
-					0, 0, 0, 1, 0
-				];
-
-			case 'No Blue':
-				matrix = [
-					1, 0, 0, 0, 0,
-					0, 1, 0, 0, 0,
-					0, 0, 0, 0, 0,
-					0, 0, 0, 1, 0
-				];
-
-			case 'B&W':
-				matrix = [
-					0.299, 0.587, 0.114, 0, 0,
-					0.299, 0.587, 0.114, 0, 0,
-					0.299, 0.587, 0.114, 0, 0,
-					0, 0, 0, 1, 0
-				];
-
-			case 'Ultra':
-				matrix = [
-					2, 0, 0, 0, -128,
-					0, 2, 0, 0, -128,
-					0, 0, 2, 0, -128,
-					0, 0, 0, 1, 0
-				];
-
-			case 'None':
-				matrix = null;
-
-			default:
-				matrix = null;
-		}
-
-		if (FlxG.cameras == null)
-			return;
-
-		for (cam in FlxG.cameras.list)
-		{
-			if (cam == null)
-				continue;
-
-			if (matrix == null) {
-				cam.filters = null;
-			} else {
-			cam.filters = [new ColorMatrixFilter(matrix)];
-			}
-
-			if (cam.flashSprite != null)
-				resetSpriteCache(cam.flashSprite);
-		}
-	}
 
 	// You can pretty much ignore everything from here on - your code should go in your states.
 
@@ -237,19 +162,6 @@ class Main extends Sprite
 		ClientPrefs.loadDefaultKeys();
 		#if ACHIEVEMENTS_ALLOWED Achievements.load(); #end
 		addChild(new FlxGame(game.width, game.height, game.initialState, game.framerate, game.framerate, game.skipSplash, game.startFullscreen));
-
-		lastColorFilter = ClientPrefs.data.colorFilter;
-		applyColorFilter();
-
-		FlxG.signals.postUpdate.add(function()
-		{
-			if (ClientPrefs.data.colorFilter != lastColorFilter)
-			{
-				lastColorFilter = ClientPrefs.data.colorFilter;
-			}
-
-			applyColorFilter();
-		});
 
 		#if !mobile
 		fpsVar = new FPSCounter(10, 3, 0x00FF00);

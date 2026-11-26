@@ -93,7 +93,7 @@ class ModsMenuState extends MusicBeatState
 		}
 
 		var mod:ModItem = modsGroup.members[curSelectedMod];
-		if(mod != null) { bg.color = mod.bgColor; }
+		if(mod != null) bg.color = mod.bgColor;
 
 		//
 		var buttonX = bgList.x;
@@ -669,85 +669,37 @@ class ModsMenuState extends MusicBeatState
 		var curMod:ModItem = modsGroup.members[curSelectedMod];
 		if(curMod == null) return;
 
-		var modBGPath:String = Paths.mods('${curMod.folder}/images/modBG.png');
-
 		FlxTween.cancelTweensOf(bg);
+		FlxTween.color(bg, 1, bg.color, curMod.bgColor);
 
-		if(FileSystem.exists(modBGPath))
+		if(Math.abs(centerMod - curSelectedMod) > 2)
 		{
-			try
-			{
-				bg.loadGraphic(BitmapData.fromFile(modBGPath));
-				bg.color = FlxColor.WHITE;
-				bg.antialiasing = ClientPrefs.data.antialiasing;
-				bg.setGraphicSize(FlxG.width, FlxG.height);
-				bg.updateHitbox();
-				bg.screenCenter();
-
-				trace('Loaded mod background: $modBGPath');
-			}
-			catch(e:Dynamic)
-			{
-				trace('Failed to load mod background: $modBGPath');
-				trace(e);
-
-				bg.loadGraphic(Paths.image('modBG'));
-				bg.color = curMod.bgColor;
-				bg.antialiasing = ClientPrefs.data.antialiasing;
-				bg.setGraphicSize(FlxG.width, FlxG.height);
-				bg.updateHitbox();
-				bg.screenCenter();
-			}
-		} else {
-			bg.loadGraphic(Paths.image('modBG'));
-			bg.color = curMod.bgColor;
-			bg.antialiasing = ClientPrefs.data.antialiasing;
-			bg.setGraphicSize(FlxG.width, FlxG.height);
-			bg.updateHitbox();
-			bg.screenCenter();
-
-			trace('No custom background for ${curMod.folder}, using default.');
-		}
-
-		if(Math.abs(centerMod - curSelectedMod) > 2) {
 			if(centerMod < curSelectedMod)
 				centerMod = curSelectedMod - 2;
-			else
-				centerMod = curSelectedMod + 2;
+			else centerMod = curSelectedMod + 2;
 		}
-
 		updateItemPositions();
 
 		icon.loadGraphic(curMod.icon.graphic, true, 150, 150);
 		icon.antialiasing = curMod.icon.antialiasing;
 
-		if(curMod.totalFrames > 0) {
+		if(curMod.totalFrames > 0)
+		{
 			icon.animation.add("icon", [for (i in 0...curMod.totalFrames) i], curMod.iconFps);
 			icon.animation.play("icon");
-
-			if(curMod.icon.animation.curAnim != null)
-				icon.animation.curAnim.curFrame = curMod.icon.animation.curAnim.curFrame;
+			icon.animation.curAnim.curFrame = curMod.icon.animation.curAnim.curFrame;
 		}
 
-		if(modName.scaleX != 0.8)
-			modName.setScale(0.8);
-
+		if(modName.scaleX != 0.8) modName.setScale(0.8);
 		modName.text = curMod.name;
-
 		var newScale = Math.min(620 / (modName.width / 0.8), 0.8);
-
 		modName.setScale(newScale, Math.min(newScale * 1.35, 0.8));
 		modName.y = modNameInitialY - (modName.height / 2);
 		modRestartText.visible = curMod.mustRestart;
 		modDesc.text = curMod.desc;
 
-		for (button in buttons) {
-			if(button.focusChangeCallback != null)
-				button.focusChangeCallback(button.onFocus);
-		}
-
-		settingsButton.enabled =
-			(curMod.settings != null && curMod.settings.length > 0);
+		for (button in buttons) if(button.focusChangeCallback != null) button.focusChangeCallback(button.onFocus);
+		settingsButton.enabled = (curMod.settings != null && curMod.settings.length > 0);
 	}
 
 	var centerMod:Int = 2;
@@ -932,8 +884,8 @@ class ModItem extends FlxSpriteGroup
 			if(pack.color != null)
 			{
 				this.bgColor = FlxColor.fromRGB(pack.color[0] != null ? pack.color[0] : 170,
-											    pack.color[1] != null ? pack.color[1] : 0,
-											    pack.color[2] != null ? pack.color[2] : 255); //what
+											  pack.color[1] != null ? pack.color[1] : 0,
+											  pack.color[2] != null ? pack.color[2] : 255);
 			}
 			this.mustRestart = (pack.restart == true);
 		}

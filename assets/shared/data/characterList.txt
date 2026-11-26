@@ -1,0 +1,7 @@
+bf
+gf
+bf-car
+bf-christmas
+bf-pixel
+bf-pixel-opponent
+bf-holding-gf

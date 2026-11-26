@@ -81,7 +81,7 @@ class PlayState extends MusicBeatState
 		['Too Bad', 0.4], //From 20% to 39%
 		['Bad', 0.5], //From 40% to 49%
 		['...', 0.6], //From 50% to 59%
-		['69', 0.69], //From 60% to 68%
+		['Good', 0.69], //From 60% to 68%
 		['Funny', 0.7], //69%
 		['Getting Good', 0.8], //From 70% to 79%
 		['Almost', 0.9], //From 80% to 89%
@@ -189,17 +189,6 @@ class PlayState extends MusicBeatState
 	public static var changedDifficulty:Bool = false;
 	public static var chartingMode:Bool = false;
 
-	var botplayTexts:Array<String> = [
-		"lol",
-		"guys, i think this is peak",
-		"better not lose my streak!",
-		"i thought, you thought, we all thought", // and somehow, it came to this
-		"here we go again",
-		"im better than all of you",
-		"not approved"
-	];
-	var randomText:String;
-
 	//Gameplay settings
 	public var healthGain:Float = 1;
 	public var healthLoss:Float = 1;
@@ -280,8 +269,6 @@ class PlayState extends MusicBeatState
 	public static var nextReloadAll:Bool = false;
 	override public function create()
 	{
-		randomText = FlxG.random.getObject(botplayTexts);
-
 		//trace('Playback Rate: ' + playbackRate);
 		_lastLoadedModDirectory = Mods.currentModDirectory;
 		Paths.clearStoredMemory();
@@ -568,11 +555,7 @@ class PlayState extends MusicBeatState
 		scoreTxt.visible = !ClientPrefs.data.hideHud;
 		uiGroup.add(scoreTxt);
 
-		if (!ClientPrefs.getGameplaySetting('RBT')) {
-			botplayTxt = new FlxText(400, healthBar.y - 90, FlxG.width - 800, "#youtube", 32);
-		} else {
-			botplayTxt = new FlxText(400, healthBar.y - 90, FlxG.width - 800, randomText, 32);
-		}
+		botplayTxt = new FlxText(400, healthBar.y - 90, FlxG.width - 800, Language.getPhrase("#youtube").toUpperCase(), 32);
 		botplayTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		botplayTxt.scrollFactor.set();
 		botplayTxt.borderSize = 1.25;
@@ -1889,30 +1872,31 @@ class PlayState extends MusicBeatState
 
 public dynamic function updateIconsScale(elapsed:Float)
 {
-    var damp:Float = Math.exp(-elapsed * 9 * playbackRate);
+	var damp:Float = Math.exp(-elapsed * 9 * playbackRate);
 
-    // Icon P1
-    iconP1.scale.x = FlxMath.lerp(1, iconP1.scale.x, damp);
-    iconP1.scale.y = FlxMath.lerp(1, iconP1.scale.y, damp);
-    iconP1.angle = FlxMath.lerp(0, iconP1.angle, damp);
-    iconP1.updateHitbox();
+	// ICON 1
+	var mult1:Float = FlxMath.lerp(1, iconP1.scale.x, damp);
+	iconP1.scale.set(mult1, mult1);
 
-    // Icon P2
-    iconP2.scale.x = FlxMath.lerp(1, iconP2.scale.x, damp);
-    iconP2.scale.y = FlxMath.lerp(1, iconP2.scale.y, damp);
-    iconP2.angle = FlxMath.lerp(0, iconP2.angle, damp);
-    iconP2.updateHitbox();
+	iconP1.angle = FlxMath.lerp(0, iconP1.angle, damp);
+
+	iconP1.updateHitbox();
+
+	// ICON 2
+	var mult2:Float = FlxMath.lerp(1, iconP2.scale.x, damp);
+	iconP2.scale.set(mult2, mult2);
+
+	iconP2.angle = FlxMath.lerp(0, iconP2.angle, damp);
+
+	iconP2.updateHitbox();
 }
 
 public dynamic function updateIconsPosition()
 {
 	var iconOffset:Int = 26;
 
-	var scale1:Float = iconP1.scale.x;
-	var scale2:Float = iconP2.scale.x;
-
-	iconP1.x = healthBar.barCenter + (150 * scale1 - 150) / 2 - iconOffset;
-	iconP2.x = healthBar.barCenter - (150 * scale2) / 2 - iconOffset * 2;
+	iconP1.x = healthBar.barCenter + (150 * iconP1.scale.x - 150) / 2 - iconOffset;
+	iconP2.x = healthBar.barCenter - (150 * iconP2.scale.x) / 2 - iconOffset * 2;
 }
 
 var iconsAnimations:Bool = true;
@@ -3258,41 +3242,20 @@ function set_health(value:Float):Float
 	override function beatHit()
 	{
 		if(lastBeatHit >= curBeat) {
+			//trace('BEAT HIT: ' + curBeat + ', LAST HIT: ' + lastBeatHit);
 			return;
 		}
 
 		if (generatedMusic)
 			notes.sort(FlxSort.byY, ClientPrefs.data.downScroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
 
-		iconBounceDir *= -1;
+		iconBounceDir *= -1; // Richtung wechseln
 
-		//for a scrapped idea of having a custom bop for specific characters
-		/*if (dad.customBop)
-		{
-			iconP1.scale.set(dad.iconBopScale / 100, dad.iconBopScale / 100);
-			iconP1.angle = dad.iconBopAngle * iconBounceDir;
-		}
-		else
-		{
-			*/
-			iconP1.scale.set(1.2, 1.2);
-			iconP1.angle = 8 * iconBounceDir;
-			/*
-		}
+		iconP1.scale.set(1.2, 1.2);
+		iconP2.scale.set(1.2, 1.2);
 
-		if (boyfriend.customBop)
-		{
-			iconP2.scale.set(boyfriend.iconBopScale / 100, boyfriend.iconBopScale / 100);
-			iconP2.angle = -(boyfriend.iconBopAngle * iconBounceDir);
-		}
-		else
-		{
-			*/
-			iconP2.scale.set(1.2, 1.2);
-			iconP2.angle = -8 * iconBounceDir;
-			/*
-		}
-		*/
+		iconP1.angle = 8 * iconBounceDir;
+		iconP2.angle = -8 * iconBounceDir;
 
 		iconP1.updateHitbox();
 		iconP2.updateHitbox();

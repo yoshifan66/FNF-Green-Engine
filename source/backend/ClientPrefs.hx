@@ -66,7 +66,6 @@ import states.TitleState;
 		'instakill' => false,
 		'practice' => false,
 		'botplay' => false,
-		'RBT' => true,
 		'opponentplay' => false
 	];
 

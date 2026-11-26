@@ -26,11 +26,6 @@ typedef CharacterFile = {
 	var no_antialiasing:Bool;
 	var healthbar_colors:Array<Int>;
 	var vocals_file:String;
-
-	@:optional var custom_bop:Bool;
-	@:optional var icon_bop_angle:Float;
-	@:optional var icon_bop_scale:Float;
-
 	@:optional var _editor_isPlayer:Null<Bool>;
 }
 
@@ -85,10 +80,6 @@ class Character extends FlxSprite
 	public var noAntialiasing:Bool = false;
 	public var originalFlipX:Bool = false;
 	public var editorIsPlayer:Null<Bool> = null;
-
-	public var iconBopAngle:Float = 0;
-	public var iconBopScale:Float = 100;
-	public var customBop:Bool = false;
 
 	public function new(x:Float, y:Float, ?character:String = 'bf', ?isPlayer:Bool = false)
 	{
@@ -190,8 +181,12 @@ class Character extends FlxSprite
 			scale.set(jsonScale, jsonScale);
 			updateHitbox();
 		}
+
+		// positioning
 		positionArray = json.position;
 		cameraPosition = json.camera_position;
+
+		// data
 		healthIcon = json.healthicon;
 		singDuration = json.sing_duration;
 		flipX = (json.flip_x != isPlayer);
@@ -199,11 +194,12 @@ class Character extends FlxSprite
 		vocalsFile = json.vocals_file != null ? json.vocals_file : '';
 		originalFlipX = (json.flip_x == true);
 		editorIsPlayer = json._editor_isPlayer;
-		iconBopAngle = Reflect.hasField(json, "icon_bop_angle") ? json.icon_bop_angle : 0;
-		iconBopScale = Reflect.hasField(json, "icon_bop_scale") ? json.icon_bop_scale : 100;
-		customBop = Reflect.hasField(json, "custom_bop") ? json.custom_bop : false;
+
+		// antialiasing
 		noAntialiasing = (json.no_antialiasing == true);
 		antialiasing = ClientPrefs.data.antialiasing ? !noAntialiasing : false;
+
+		// animations
 		animationsArray = json.animations;
 		if(animationsArray != null && animationsArray.length > 0) {
 			for (anim in animationsArray) {

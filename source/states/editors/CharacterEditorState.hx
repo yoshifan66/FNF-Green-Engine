@@ -56,13 +56,6 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 
 	var selectedFormat:FlxTextFormat = new FlxTextFormat(FlxColor.LIME);
 
-	//for a scrapped idea of having a custom bop for specific characters
-	/*
-	var iconBopAngleStepper:PsychUINumericStepper;
-	var iconBopScaleStepper:PsychUINumericStepper;
-	var customBopCheckBox:PsychUICheckBox;
-	*/
-
 	public function new(char:String = null, goToPlayState:Bool = true)
 	{
 		this._char = char;
@@ -258,7 +251,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		UI_box.scrollFactor.set();
 		UI_box.cameras = [camHUD];
 
-		UI_characterbox = new PsychUIBox(UI_box.x - 100, UI_box.y + UI_box.height + 10, 350, 280, ['Animations', 'Character']); //'Misc' was also put for a scrapped idea of having a custom bop for specific characters
+		UI_characterbox = new PsychUIBox(UI_box.x - 100, UI_box.y + UI_box.height + 10, 350, 280, ['Animations', 'Character']);
 		UI_characterbox.scrollFactor.set();
 		UI_characterbox.cameras = [camHUD];
 		add(UI_characterbox);
@@ -268,10 +261,6 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		addSettingsUI();
 		addAnimationsUI();
 		addCharacterUI();
-		//for a scrapped idea of having a custom bop for specific characters
-		/*
-		addMiscUI();
-		*/
 
 		UI_box.selectedName = 'Settings';
 		UI_characterbox.selectedName = 'Character';
@@ -714,26 +703,6 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		tab_group.add(saveCharacterButton);
 	}
 
-	//for a scrapped idea of having a custom bop for specific characters
-	/*
-	function addMiscUI()
-	{
-	    var tab_group = UI_characterbox.getTab('Misc').menu;
-
-	    iconBopAngleStepper = new PsychUINumericStepper(15, 40, 1, 0, -360, 360, 0);
-    	iconBopScaleStepper = new PsychUINumericStepper(15, 90, 1, 100, 1, 200, 0);
-	    customBopCheckBox = new PsychUICheckBox(15, 140, "Custom Bop", 100);
-
-    	tab_group.add(new FlxText(15, 20, 200, "Icon Bop Angle"));
-    	tab_group.add(iconBopAngleStepper);
-
-	    tab_group.add(new FlxText(15, 70, 200, "Icon Bop Scale"));
-    	tab_group.add(iconBopScaleStepper);
-
-    	tab_group.add(customBopCheckBox);
-	}
-	*/
-
 	public function UIEvent(id:String, sender:Dynamic) {
 		//trace(id, sender);
 		if(id == PsychUICheckBox.CLICK_EVENT)
@@ -758,25 +727,6 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 				character.imageFile = imageInputText.text;
 				unsavedProgress = true;
 			}
-
-			//for a scrapped idea of having a custom bop for specific characters
-			/*
-			else if(sender == iconBopAngleStepper)
-			{
-			    character.iconBopAngle = iconBopAngleStepper.value;
-    			unsavedProgress = true;
-			}
-			else if(sender == iconBopScaleStepper)
-			{
-			    character.iconBopScale = iconBopScaleStepper.value;
-    			unsavedProgress = true;
-			}
-			else if(sender == customBopCheckBox)
-			{
-    			character.customBop = customBopCheckBox.checked;
-    			unsavedProgress = true;
-			}
-			*/
 		}
 		else if(id == PsychUINumericStepper.CHANGE_EVENT)
 		{
@@ -899,14 +849,6 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		positionYStepper.value = character.positionArray[1];
 		positionCameraXStepper.value = character.cameraPosition[0];
 		positionCameraYStepper.value = character.cameraPosition[1];
-
-		//for a scrapped idea of having a custom bop for specific characters
-		/*
-		iconBopAngleStepper.value = character.iconBopAngle;
-		iconBopScaleStepper.value = character.iconBopScale;
-		customBopCheckBox.checked = character.customBop;
-		*/
-
 		reloadAnimationDropDown();
 		updateHealthBar();
 	}
@@ -1348,21 +1290,14 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 			"sing_duration": character.singDuration,
 			"healthicon": character.healthIcon,
 
-			"position": character.positionArray,
+			"position":	character.positionArray,
 			"camera_position": character.cameraPosition,
 
 			"flip_x": character.originalFlipX,
 			"no_antialiasing": character.noAntialiasing,
 			"healthbar_colors": character.healthColorArray,
 			"vocals_file": character.vocalsFile,
-			"_editor_isPlayer": character.isPlayer,
-
-			//for a scrapped idea of having a custom bop for specific characters
-			/*
-			"custom_bop": character.customBop, //i think this is the first engine to would have had this feature
-			"icon_bop_angle": character.iconBopAngle,
-			"icon_bop_scale": character.iconBopScale
-			*/
+			"_editor_isPlayer": character.isPlayer
 		};
 
 		var data:String = PsychJsonPrinter.print(json, ['offsets', 'position', 'healthbar_colors', 'camera_position', 'indices']);

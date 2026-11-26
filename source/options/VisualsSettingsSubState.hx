@@ -133,14 +133,8 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 		    "How the FPS counter should be displayed.",
 		    'fpsTextStyle',
 		    STRING,
-		    ['Green Engine', 'Psych Engine']);
+		    ['FPS', 'Frames Per Second']);
 		addOption(option);
-		var option:Option = new Option('Engine Label',
-		    'If checked, shows the engine name under the FPS counter.',
-		    'showEngineLabel',
-		    BOOL);
-		addOption(option);
-
 		#end
 		
 		var option:Option = new Option('Pause Music:',

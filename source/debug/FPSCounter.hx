@@ -3,7 +3,7 @@ package debug;
 import flixel.FlxG;
 import openfl.text.TextField;
 import openfl.text.TextFormat;
-import flixel.util.FlxStringUtil;
+import openfl.system.System;
 
 /**
 	The FPS class provides an easy-to-use monitor to display
@@ -11,8 +11,14 @@ import flixel.util.FlxStringUtil;
 **/
 class FPSCounter extends TextField
 {
+	/**
+		The current frame rate, expressed using frames-per-second
+	**/
 	public var currentFPS(default, null):Int;
 
+	/**
+		The current memory usage (WARNING: this is NOT your total program memory usage, rather it shows the garbage collector memory)
+	**/
 	public var memoryMegas(get, never):Float;
 
 	@:noCompletion private var times:Array<Float>;
@@ -37,57 +43,40 @@ class FPSCounter extends TextField
 
 	var deltaTimeout:Float = 0.0;
 
+	// Event Handlers
 	private override function __enterFrame(deltaTime:Float):Void
 	{
 		final now:Float = haxe.Timer.stamp() * 1000;
 		times.push(now);
-
-		while (times.length > 0 && times[0] < now - 1000)
-			times.shift();
-
-		if (deltaTimeout < 50)
-		{
+		while (times[0] < now - 1000) times.shift();
+		// prevents the overlay from updating every frame, why would you need to anyways @crowplexus
+		if (deltaTimeout < 50) {
 			deltaTimeout += deltaTime;
 			return;
 		}
 
-		currentFPS = times.length < FlxG.updateFramerate
-			? times.length
-			: FlxG.updateFramerate;
-
+		currentFPS = times.length < FlxG.updateFramerate ? times.length : FlxG.updateFramerate;		
 		updateText();
 		deltaTimeout = 0.0;
 	}
 
-	public dynamic function updateText():Void
+	public dynamic function updateText():Void { // so people can override it in hscript
+	var label:String = "FPS";
+	var engineTag:String = "Base Game";
+
+	if(ClientPrefs.data.fpsTextStyle == "Frames Per Second")
 	{
-		var label:String = "FPS";
-		var engineTag:String = "Psych Engine";
-
-		if (ClientPrefs.data.fpsTextStyle == "Green Engine")
-		{
-			label = "Frames Per Second";
-			engineTag = "Green Engine";
-		}
-
-		var finalText:String = label + ": " + currentFPS
-			+ "\nMemory: " + FlxStringUtil.formatBytes(memoryMegas);
-
-		if (ClientPrefs.data.showEngineLabel)
-		{
-			finalText += "\n" + engineTag;
-		}
-		else
-		{
-			finalText += "\n";
-		}
-
-		text = finalText;
-
-		textColor = 0xFF00FF00;
-
+	    label = "Frames Per Second";
+	    engineTag = "Green Engine";
+	}
+	
+	text = label + ": " + currentFPS
+	    + "\n"
+	    + "\nMemory: " + flixel.util.FlxStringUtil.formatBytes(memoryMegas);
+	
+		textColor = 0xFFFFFF;
 		if (currentFPS < FlxG.drawFramerate * 0.5)
-			textColor = 0xFFFF0000;
+		textColor = 0x00FF00;
 	}
 
 	inline function get_memoryMegas():Float

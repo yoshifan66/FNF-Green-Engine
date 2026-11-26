@@ -39,7 +39,7 @@ class CreditsState extends MusicBeatState
 
 		var defaultList:Array<Array<String>> = [ //Name - Icon name - Description - Link - BG Color
 			["Green Engine"],
-			["yoshifan66",		"yoshifan66",		"Owner of the Engine",					"https://www.youtube.com/@yoshifan66-h",	"00FF00"],
+			["yoshifan66",		"yoshifan66",		"Owner of the Engine",					"https://www.bandlab.com/yoshifan66",	"00FF00"],
 			["WM/LXP",		"win",		"Helped with compiling",					"https://www.youtube.com/@WinMario_YT",	"800080"],
 			["Psych Engine Team"],
 			["Shadow Mario",		"shadowmario",		"Main Programmer and Head of Psych Engine",					"https://ko-fi.com/shadowmario",	"444444"],

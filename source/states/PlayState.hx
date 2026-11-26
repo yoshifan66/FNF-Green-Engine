@@ -191,15 +191,13 @@ class PlayState extends MusicBeatState
 
 	var botplayTexts:Array<String> = [
 		"lol",
-		"guys, i think this is peak\nit is peak",
+		"guys, i think this is peak",
 		"better not lose my streak!",
 		"i thought, you thought, we all thought", // and somehow, it came to this
 		"here we go again",
-		"'im better than all of you'",
-		"not approved",
-		"me when the",
-		"Pneumoultramicroscopicslicovolcanoconiosis",
-	].concat(ClientPrefs.data.germanstuff ? ["das gibt ne 6 noich"] : []);
+		"im better than all of you",
+		"not approved"
+	];
 	var randomText:String;
 
 	//Gameplay settings
@@ -272,7 +270,6 @@ class PlayState extends MusicBeatState
 
 	// Less laggy controls
 	private var keysArray:Array<String>;
-	private var opponentPlay:Bool = false;
 	public var songName:String;
 
 	// Callbacks for stages
@@ -320,7 +317,6 @@ class PlayState extends MusicBeatState
 		instakillOnMiss = ClientPrefs.getGameplaySetting('instakill');
 		practiceMode = ClientPrefs.getGameplaySetting('practice');
 		cpuControlled = ClientPrefs.getGameplaySetting('botplay');
-		opponentPlay = ClientPrefs.getGameplaySetting('opponentplay');
 		guitarHeroSustains = ClientPrefs.data.guitarHeroSustains;
 
 		// var gameCam:FlxCamera = FlxG.camera;
@@ -1834,16 +1830,12 @@ class PlayState extends MusicBeatState
 							if(daNote == null) continue;
 
 							var strumGroup:FlxTypedGroup<StrumNote> = playerStrums;
-							if(opponentPlay)
-								strumGroup = daNote.mustPress ? playerStrums : opponentStrums;
-							else if(!daNote.mustPress)
-								strumGroup = opponentStrums;
+							if(!daNote.mustPress) strumGroup = opponentStrums;
 
 							var strum:StrumNote = strumGroup.members[daNote.noteData];
 							daNote.followStrumNote(strum, fakeCrochet, songSpeed / playbackRate);
 
-							var playerNote:Bool = opponentPlay ? !daNote.mustPress : daNote.mustPress;
-							if(playerNote)
+							if(daNote.mustPress)
 							{
 								if(cpuControlled && !daNote.blockHit && daNote.canBeHit && (daNote.isSustainNote || daNote.strumTime <= Conductor.songPosition))
 									goodNoteHit(daNote);
@@ -1856,8 +1848,7 @@ class PlayState extends MusicBeatState
 							// Kill extremely late notes and cause misses
 							if (Conductor.songPosition - daNote.strumTime > noteKillOffset)
 							{
-								var playerNote:Bool = opponentPlay ? !daNote.mustPress : daNote.mustPress;
-								if (playerNote && !cpuControlled && !daNote.ignoreNote && !endingSong && (daNote.tooLate || !daNote.wasGoodHit))
+								if (daNote.mustPress && !cpuControlled && !daNote.ignoreNote && !endingSong && (daNote.tooLate || !daNote.wasGoodHit))
 									noteMiss(daNote);
 
 								daNote.active = daNote.visible = false;
@@ -1974,7 +1965,7 @@ function set_health(value:Float):Float
 		}
 		if(!cpuControlled)
 		{
-			for (note in (opponentPlay ? opponentStrums : playerStrums))
+			for (note in playerStrums)
 				if(note.animation.curAnim != null && note.animation.curAnim.name != 'static')
 				{
 					note.playAnim('static');
@@ -2759,7 +2750,7 @@ function set_health(value:Float):Float
 
 	private function keyPressed(key:Int)
 	{
-		if(cpuControlled || paused || inCutscene || key < 0 || key >= playerStrums.length || !generatedMusic || endingSong || (opponentPlay ? dad.stunned : boyfriend.stunned)) return;
+		if(cpuControlled || paused || inCutscene || key < 0 || key >= playerStrums.length || !generatedMusic || endingSong || boyfriend.stunned) return;
 
 		var ret:Dynamic = callOnScripts('onKeyPressPre', [key]);
 		if(ret == LuaUtils.Function_Stop) return;
@@ -2770,8 +2761,7 @@ function set_health(value:Float):Float
 
 		// obtain notes that the player can hit
 		var plrInputNotes:Array<Note> = notes.members.filter(function(n:Note):Bool {
-			var playerNote:Bool = opponentPlay ? !n.mustPress : n.mustPress;
-			var canHit:Bool = n != null && !strumsBlocked[n.noteData] && n.canBeHit && playerNote && !n.tooLate && !n.wasGoodHit && !n.blockHit;
+			var canHit:Bool = n != null && !strumsBlocked[n.noteData] && n.canBeHit && n.mustPress && !n.tooLate && !n.wasGoodHit && !n.blockHit;
 			return canHit && !n.isSustainNote && n.noteData == key;
 		});
 		plrInputNotes.sort(sortHitNotes);
@@ -2810,7 +2800,7 @@ function set_health(value:Float):Float
 		//more accurate hit time for the ratings? part 2 (Now that the calculations are done, go back to the time it was before for not causing a note stutter)
 		Conductor.songPosition = lastTime;
 
-		var spr:StrumNote = (opponentPlay ? opponentStrums : playerStrums).members[key];
+		var spr:StrumNote = playerStrums.members[key];
 		if(strumsBlocked[key] != true && spr != null && spr.animation.curAnim.name != 'confirm')
 		{
 			spr.playAnim('pressed');
@@ -2887,13 +2877,12 @@ function set_health(value:Float):Float
 				if(pressArray[i] && strumsBlocked[i] != true)
 					keyPressed(i);
 
-		if (startedCountdown && !inCutscene && !(opponentPlay ? dad.stunned : boyfriend.stunned) && generatedMusic)
+		if (startedCountdown && !inCutscene && !boyfriend.stunned && generatedMusic)
 		{
 			if (notes.length > 0) {
 				for (n in notes) { // I can't do a filter here, that's kinda awesome
-					var playerNote:Bool = opponentPlay ? !n.mustPress : n.mustPress;
 					var canHit:Bool = (n != null && !strumsBlocked[n.noteData] && n.canBeHit
-						&& playerNote && !n.tooLate && !n.wasGoodHit && !n.blockHit);
+						&& n.mustPress && !n.tooLate && !n.wasGoodHit && !n.blockHit);
 
 					if (guitarHeroSustains)
 						canHit = canHit && n.parent != null && n.parent.wasGoodHit;
@@ -3006,7 +2995,7 @@ function set_health(value:Float):Float
 		RecalculateRating(true);
 
 		// play character anims
-		var char:Character = opponentPlay ? dad : boyfriend;
+		var char:Character = boyfriend;
 		if((note != null && note.gfNote) || (SONG.notes[curSection] != null && SONG.notes[curSection].gfSection)) char = gf;
 
 		if(char != null && (note == null || !note.noMissAnimation) && char.hasMissAnimations)
@@ -3023,7 +3012,7 @@ function set_health(value:Float):Float
 				gf.specialAnim = true;
 			}
 		}
-		(opponentPlay ? opponentVocals : vocals).volume = 0;
+		vocals.volume = 0;
 	}
 
 	function opponentNoteHit(note:Note):Void
@@ -3044,7 +3033,7 @@ function set_health(value:Float):Float
 		}
 		else if(!note.noAnimation)
 		{
-			var char:Character = opponentPlay ? boyfriend : dad;
+			var char:Character = dad;
 			var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, note.noteData)))] + note.animSuffix;
 			if(note.gfNote) char = gf;
 
@@ -3064,7 +3053,7 @@ function set_health(value:Float):Float
 		}
 
 		if(opponentVocals.length <= 0) vocals.volume = 1;
-		strumPlayAnim(!opponentPlay, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
+		strumPlayAnim(true, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
 		note.hitByOpponent = true;
 		
 		stagesFunc(function(stage:BaseStage) stage.opponentNoteHit(note));
@@ -3099,7 +3088,7 @@ function set_health(value:Float):Float
 			{
 				var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, note.noteData)))] + note.animSuffix;
 
-				var char:Character = opponentPlay ? dad : boyfriend;
+				var char:Character = boyfriend;
 				var animCheck:String = 'hey';
 				if(note.gfNote)
 				{
@@ -3134,11 +3123,11 @@ function set_health(value:Float):Float
 
 			if(!cpuControlled)
 			{
-				var spr = (opponentPlay ? opponentStrums : playerStrums).members[note.noteData];
+				var spr = playerStrums.members[note.noteData];
 				if(spr != null) spr.playAnim('confirm', true);
 			}
-			else strumPlayAnim(opponentPlay, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
-			(opponentPlay ? opponentVocals : vocals).volume = 1;
+			else strumPlayAnim(false, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
+			vocals.volume = 1;
 
 			if (!note.isSustainNote)
 			{
@@ -3158,11 +3147,10 @@ function set_health(value:Float):Float
 				switch(note.noteType)
 				{
 					case 'Hurt Note':
-						var hurtChar:Character = opponentPlay ? dad : boyfriend;
-						if(hurtChar.hasAnimation('hurt'))
+						if(boyfriend.hasAnimation('hurt'))
 						{
-							hurtChar.playAnim('hurt', true);
-							hurtChar.specialAnim = true;
+							boyfriend.playAnim('hurt', true);
+							boyfriend.specialAnim = true;
 						}
 				}
 			}
@@ -3185,7 +3173,7 @@ function set_health(value:Float):Float
 
 	public function spawnNoteSplashOnNote(note:Note) {
 		if(note != null) {
-			var strum:StrumNote = (opponentPlay ? opponentStrums : playerStrums).members[note.noteData];
+			var strum:StrumNote = playerStrums.members[note.noteData];
 			if(strum != null)
 				spawnNoteSplash(strum.x, strum.y, note.noteData, note, strum);
 		}

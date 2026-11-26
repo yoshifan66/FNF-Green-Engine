@@ -587,8 +587,6 @@ class ModsMenuState extends MusicBeatState
 		}
 
 		FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
-
-		reload();
 	}
 
 	function getButton()

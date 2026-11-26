@@ -167,12 +167,6 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 		addOption(option);
 		#end
 
-		var option:Option = new Option('German Stuff',
-			"If unchecked, disables some german stuff i put in",
-			'germanstuff',
-			BOOL);
-		addOption(option);
-
 		var option:Option = new Option('Combo Stacking',
 			"If unchecked, Ratings and Combo won't stack, saving on System Memory and making them easier to read",
 			'comboStacking',

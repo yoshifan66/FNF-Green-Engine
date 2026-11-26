@@ -17,7 +17,6 @@ import openfl.events.Event;
 import openfl.display.StageScaleMode;
 import lime.app.Application;
 import states.TitleState;
-import backend.ClientPrefs;
 
 #if HSCRIPT_ALLOWED
 import crowplexus.iris.Iris;
@@ -50,13 +49,6 @@ import backend.Highscore;
 // // // // // // // // //
 class Main extends Sprite
 {
-	var errorTexts:Array<String> = [
-		"Something ain't working",
-		"damn.",
-		"me when i do",
-		"imagine crashing the game",
-	].concat(ClientPrefs.data.germanstuff ? ["ich muss raus"] : []);
-
 	public static final game = {
 		width: 1280, // WINDOW width
 		height: 720, // WINDOW height
@@ -92,6 +84,7 @@ class Main extends Sprite
 		#if VIDEOS_ALLOWED
 		hxvlc.util.Handle.init(#if (hxvlc >= "1.8.0")  ['--no-lua'] #end);
 		#end
+
 		#if LUA_ALLOWED
 		Mods.pushGlobalMods();
 		#end
@@ -258,7 +251,7 @@ class Main extends Sprite
 		Sys.println(errMsg);
 		Sys.println("Crash dump saved in " + Path.normalize(path));
 
-		Application.current.window.alert(errMsg, FlxG.random.getObject(errorTexts));
+		Application.current.window.alert(errMsg, "Something aint working!");
 		#if DISCORD_ALLOWED
 		DiscordClient.shutdown();
 		#end
